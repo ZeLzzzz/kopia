@@ -214,9 +214,15 @@ export default function StoryWalk({ story }: { story: Story }) {
     y: (s.y / 100) * MAP_H,
   });
 
+  // Urutan dialog dikunci sesuai storyboard: NPC ke-i baru muncul kalau semua
+  // NPC sebelumnya sudah diajak ngobrol. Yang belum terbuka disembunyikan.
+  const isAvailable = (i: number) =>
+    story.spots.slice(0, i).every((s) => visited.includes(s.id));
+
   const near =
     !active &&
-    story.spots.find((s) => {
+    story.spots.find((s, i) => {
+      if (!isAvailable(i)) return false;
       const p = spotPx(s);
       return Math.hypot(p.x - pos.x, p.y - pos.y) < THRESHOLD;
     });
@@ -312,8 +318,10 @@ export default function StoryWalk({ story }: { story: Story }) {
                 />
               ))}
 
-            {/* NPC: sprite kalau ada `sprite`, kalau tidak kotak berdenyut. */}
-            {story.spots.map((s) => {
+            {/* NPC: sprite kalau ada `sprite`, kalau tidak kotak berdenyut.
+                NPC yang belum gilirannya (urutan storyboard) belum dimunculkan. */}
+            {story.spots.map((s, i) => {
+              if (!isAvailable(i)) return null;
               const p = spotPx(s);
               const done = visited.includes(s.id);
               return (
