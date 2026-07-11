@@ -76,7 +76,7 @@ export default function Onboarding() {
         <>
           <div className="max-w-md">
             <h1 className="font-pixel text-xl leading-relaxed text-pixel-yellow [text-shadow:2px_2px_0_#000]">
-              Koperasi, tapi versi generasi masa depan.
+              Platform edukasi koperasi gen-Z &amp; Alpha.
             </h1>
             <p className="mt-5 font-pixel-body text-xl text-white/80">
               Siapa nama kamu, calon Co-owner?
@@ -100,9 +100,6 @@ export default function Onboarding() {
             >
               ▶ Mulai Perjalanan
             </button>
-            <Link href="/roadmap" className="nb-btn bg-white text-black">
-              Lihat Cara Kerja
-            </Link>
           </div>
         </>
       )}
