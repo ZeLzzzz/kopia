@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+@theme inline {
+  /* Pixel fonts -> tersedia sebagai font-pixel & font-pixel-body */
+  --font-pixel: var(--font-pixel);
+  --font-pixel-body: var(--font-pixel-body);
+
+  /* Palet ala Codédex */
+  --color-night: #0b1437;
+  --color-night-deep: #060b24;
+  --color-pixel-blue: #2f9bff;
+  --color-pixel-yellow: #ffcb1f;
+}
+
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--color-night);
+}
+
+/* ----------------------------------------------------------------
+   Neo-Brutalism / pixel utilities
+   Inti gayanya: border tegas + hard shadow (tanpa blur) supaya
+   elemen terlihat "timbul" / 3D, lalu ditekan saat :active.
+------------------------------------------------------------------ */
+@layer components {
+  /* Kotak dasar bergaya brutalism */
+  .nb-box {
+    @apply border-[3px] border-black bg-white shadow-[6px_6px_0_0_#000];
+  }
+
+  /* Tombol yang bisa "ditekan" */
+  .nb-btn {
+    @apply inline-flex items-center justify-center gap-2 border-[3px] border-black
+           px-5 py-3 font-pixel text-xs leading-none
+           shadow-[5px_5px_0_0_#000] transition-all duration-75
+           hover:-translate-x-[1px] hover:-translate-y-[1px] hover:shadow-[7px_7px_0_0_#000]
+           active:translate-x-[5px] active:translate-y-[5px] active:shadow-none
+           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-black;
+  }
+
+  /* Input bergaya brutalism */
+  .nb-input {
+    @apply w-full border-[3px] border-black bg-white px-4 py-3 font-pixel-body text-lg
+           text-black placeholder:text-black/40
+           shadow-[4px_4px_0_0_#000] transition-shadow
+           focus:outline-none focus:shadow-[2px_2px_0_0_#000];
+  }
+}
+
+/* Latar polos warna malam */
+.pixel-sky {
+  background-color: var(--color-night);
+}
