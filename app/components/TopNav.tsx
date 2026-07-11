@@ -9,7 +9,6 @@ import {
   IconClose,
   IconHome,
   IconMap,
-  IconUser,
   IconCar,
   type PixelIconProps,
 } from "./PixelIcons";
@@ -24,7 +23,6 @@ type MenuItem = {
 const MENU: MenuItem[] = [
   { href: "/dashboard", label: "Dashboard", Icon: IconHome },
   { href: "/roadmap", label: "Learning Map", Icon: IconMap },
-  { href: "/profile", label: "Profile", Icon: IconUser },
 ];
 
 export default function TopNav() {
