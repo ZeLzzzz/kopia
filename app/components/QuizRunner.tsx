@@ -8,6 +8,9 @@ import { useUser } from "../lib/userStore";
 
 type Phase = "intro" | "quiz" | "done";
 
+// Ambang lulus. Dengan kuis 2 soal, ini berarti harus benar keduanya.
+const PASS_RATIO = 0.6;
+
 function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="pixel-sky flex flex-1 flex-col px-4 py-6">
@@ -23,12 +26,16 @@ export default function QuizRunner({ quiz }: { quiz: Quiz }) {
   const [correct, setCorrect] = useState(0);
   const { completeCheckpoint } = useUser();
 
-  // Simpan progress saat kuis selesai (idempotent di store)
-  useEffect(() => {
-    if (phase === "done") completeCheckpoint(quiz.id, quiz.xp);
-  }, [phase, quiz.id, quiz.xp, completeCheckpoint]);
-
   const total = quiz.questions.length;
+  const minCorrect = Math.ceil(total * PASS_RATIO); // benar minimal untuk lulus
+  const passed = correct >= minCorrect;
+
+  // Simpan progress HANYA kalau lulus (idempotent di store). Jawaban salah
+  // semua -> tidak dapat XP & checkpoint tidak terbuka.
+  useEffect(() => {
+    if (phase === "done" && passed) completeCheckpoint(quiz.id, quiz.xp);
+  }, [phase, passed, quiz.id, quiz.xp, completeCheckpoint]);
+
   const question = quiz.questions[idx];
   const answered = selected !== null;
 
@@ -45,6 +52,13 @@ export default function QuizRunner({ quiz }: { quiz: Quiz }) {
     } else {
       setPhase("done");
     }
+  }
+
+  function restart() {
+    setIdx(0);
+    setSelected(null);
+    setCorrect(0);
+    setPhase("quiz");
   }
 
   // ---------- MATERI SINGKAT ----------
@@ -76,22 +90,53 @@ export default function QuizRunner({ quiz }: { quiz: Quiz }) {
 
   // ---------- SELESAI ----------
   if (phase === "done") {
+    // LULUS -> dapat XP & checkpoint terbuka
+    if (passed) {
+      return (
+        <Shell>
+          <div className="nb-box flex flex-col items-center gap-3 p-6 text-center">
+            <span className="animate-bounce text-green-500">
+              <IconStar size={48} />
+            </span>
+            <h1 className="font-pixel text-base text-black">Checkpoint Selesai!</h1>
+            <p className="font-pixel-body text-xl text-black/70">
+              Benar {correct} dari {total} soal
+            </p>
+            <span className="flex items-center gap-2 border-[3px] border-black bg-pixel-yellow px-4 py-2 font-pixel text-xs text-black shadow-[3px_3px_0_0_#000]">
+              <IconCoin size={16} /> +{quiz.xp} XP
+            </span>
+          </div>
+          <Link href="/roadmap" className="nb-btn bg-pixel-blue text-white">
+            Lanjut ke Peta
+          </Link>
+        </Shell>
+      );
+    }
+
+    // BELUM LULUS -> tanpa XP, ulangi kuis
     return (
       <Shell>
         <div className="nb-box flex flex-col items-center gap-3 p-6 text-center">
-          <span className="animate-bounce text-green-500">
-            <IconStar size={48} />
+          <span className="text-red-500">
+            <IconClose size={44} />
           </span>
-          <h1 className="font-pixel text-base text-black">Checkpoint Selesai!</h1>
+          <h1 className="font-pixel text-base text-black">Belum Lulus</h1>
           <p className="font-pixel-body text-xl text-black/70">
             Benar {correct} dari {total} soal
           </p>
-          <span className="flex items-center gap-2 border-[3px] border-black bg-pixel-yellow px-4 py-2 font-pixel text-xs text-black shadow-[3px_3px_0_0_#000]">
-            <IconCoin size={16} /> +{quiz.xp} XP
-          </span>
+          <p className="font-pixel-body text-lg text-black/60">
+            Perlu benar minimal {minCorrect} soal untuk lanjut. Belum dapat XP —
+            coba lagi, kamu pasti bisa!
+          </p>
         </div>
-        <Link href="/roadmap" className="nb-btn bg-pixel-blue text-white">
-          Lanjut ke Peta
+        <button onClick={restart} className="nb-btn bg-pixel-blue text-white">
+          Ulangi Kuis
+        </button>
+        <Link
+          href="/roadmap"
+          className="text-center font-pixel-body text-lg text-white/70 underline"
+        >
+          Kembali ke Peta
         </Link>
       </Shell>
     );
